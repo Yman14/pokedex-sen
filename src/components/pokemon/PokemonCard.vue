@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import type { PokemonListItem } from '@/models/pokemon.model'
 import { extractPokemonId, getPokemonImage, getPokemonGif } from '@/utils/pokemon'
+import { isFavorite } from '@/services/favorite.service'
 
 const props = defineProps<{
   pokemon: PokemonListItem
@@ -12,6 +13,7 @@ const props = defineProps<{
 const id = computed(() => extractPokemonId(props.pokemon.url))
 const image = computed(() => getPokemonImage(id.value))
 const gif = computed(() => getPokemonGif(id.value))
+const favorite = computed(() => isFavorite(id.value))
 
 const currentImageSrc = ref(gif.value)
 const hasSwappedToFallback = ref(false)
@@ -54,9 +56,10 @@ function goToPokemonDetail() {
 
 <template>
   <article
-    class="group cursor-pointer rounded-2xl border border-slate-800 bg-slate-900 p-6 transition hover:-translate-y-1 hover:border-slate-600"
+    class="group relative cursor-pointer rounded-2xl border border-slate-800 bg-slate-900 p-6 transition hover:-translate-y-1 hover:border-slate-600"
     @click="goToPokemonDetail"
   >
+    <div v-if="favorite" class="absolute right-4 top-4 text-xl">❤️</div>
     <div class="flex h-32 w-full items-center justify-center">
       <div v-if="isLoading" class="absolute flex flex-col items-center justify-center gap-2">
         <div class="pokeball-spinner"></div>

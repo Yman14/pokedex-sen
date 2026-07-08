@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import PokemonTypeBadge from './PokemonTypeBadge.vue'
+import FavoriteButton from './FavoriteButton.vue'
 import type { PokemonDetail } from '@/models/pokemon.model'
 import { getTypeColor } from '@/utils/pokemon-theme'
 
@@ -39,7 +40,11 @@ const accent = computed(() => getTypeColor(props.pokemon.types[0]?.name ?? ''))
         borderColor: `${accent}50`,
       }"
     >
-      <p class="text-slate-500">#{{ pokemon.id.toString().padStart(4, '0') }}</p>
+      <div class="flex items-start justify-between">
+        <p class="text-slate-500">#{{ pokemon.id.toString().padStart(4, '0') }}</p>
+
+        <FavoriteButton :pokemon-id="pokemon.id" />
+      </div>
 
       <h1 class="mt-2 text-5xl font-bold capitalize">
         {{ pokemon.name }}
