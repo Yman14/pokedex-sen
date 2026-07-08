@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { getPokemonList } from '@/services/pokemon.service'
-import type { PokemonListItem } from '@/types/pokemon'
+import type { PokemonListItem } from '@/models/pokemon.model'
 import PokemonCard from '@/components/pokemon/PokemonCard.vue'
 
 const pokemon = ref<PokemonListItem[]>([])

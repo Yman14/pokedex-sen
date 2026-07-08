@@ -1,3 +1,4 @@
+// generated for reference
 export interface PokemonApiResponse {
   abilities: Ability[]
   base_experience: number
