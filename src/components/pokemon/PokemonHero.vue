@@ -21,19 +21,14 @@ const accent = computed(() => getTypeColor(props.pokemon.types[0]?.name ?? ''))
 <template>
   <section class="grid items-stretch gap-8 md:grid-cols-[280px_1fr]">
     <div
-      class="relative flex h-full items-center justify-center overflow-hidden rounded-3xl border p-8"
+      class="relative flex h-full items-center justify-center rounded-3xl border p-8"
       :style="{
         boxShadow: `0 0 60px ${accent}80`,
         borderColor: `${accent}50`,
         backgroundColor: `${accent}50`,
       }"
     >
-      <!-- <div
-        class="absolute h-72 w-72 rounded-full opacity-10"
-        :style="{
-          backgroundColor: accent,
-        }"
-      /> -->
+      <div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/5 to-transparent"></div>
       <div v-if="isLoading" class="absolute">
         <LoadingSpinner />
       </div>

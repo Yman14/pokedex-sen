@@ -17,12 +17,10 @@ defineProps<{
     </h2>
 
     <div class="flex flex-wrap items-center justify-center gap-4">
-      <PokemonMiniCard
-        v-for="pokemon in pokemons"
-        :key="pokemon.id"
-        :id="pokemon.id"
-        :name="pokemon.name"
-      />
+      <template v-for="(pokemon, index) in pokemons" :key="pokemon.id">
+        <PokemonMiniCard :id="pokemon.id" :name="pokemon.name" />
+        <span v-if="index < pokemons.length - 1" class="text-2xl text-slate-500"> → </span>
+      </template>
     </div>
   </section>
 </template>
