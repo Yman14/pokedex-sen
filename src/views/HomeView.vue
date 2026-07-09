@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
+import { onMounted, ref, computed, watch, onUnmounted } from 'vue'
 import { getPokemonList } from '@/services/pokemon.service'
 import type { PokemonListItem } from '@/models/pokemon.model'
 import PokemonCard from '@/components/pokemon/PokemonCard.vue'
 import { extractPokemonId } from '@/utils/pokemon'
 
+const PAGE_SIZE = 40
+
 const pokemon = ref<PokemonListItem[]>([])
 const loading = ref(true)
 const error = ref('')
 const search = ref('')
+const visibleCount = ref(PAGE_SIZE)
+const loadMoreTrigger = ref<HTMLElement | null>(null)
+
+let observer: IntersectionObserver | null = null
 
 async function loadPokemon() {
   loading.value = true
@@ -33,8 +39,49 @@ const filteredPokemon = computed(() => {
     return pokemon.name.toLowerCase().includes(query) || id.toString() === query
   })
 })
+const visiblePokemon = computed(() => {
+  return filteredPokemon.value.slice(0, visibleCount.value)
+})
 
-onMounted(loadPokemon)
+function loadMore() {
+  if (visibleCount.value >= filteredPokemon.value.length) {
+    return
+  }
+
+  visibleCount.value += PAGE_SIZE
+}
+
+watch(search, () => {
+  visibleCount.value = PAGE_SIZE
+})
+
+function setupObserver() {
+  if (!loadMoreTrigger.value) {
+    return
+  }
+
+  observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry?.isIntersecting) {
+        loadMore()
+      }
+    },
+    {
+      rootMargin: '300px',
+    },
+  )
+
+  observer.observe(loadMoreTrigger.value)
+}
+
+onMounted(async () => {
+  await loadPokemon()
+
+  setupObserver()
+})
+onUnmounted(() => {
+  observer?.disconnect()
+})
 </script>
 
 <template>
@@ -81,13 +128,21 @@ onMounted(loadPokemon)
       v-else-if="filteredPokemon.length"
       class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
-      <PokemonCard v-for="item in filteredPokemon" :key="item.name" :pokemon="item" />
+      <PokemonCard v-for="item in visiblePokemon" :key="item.name" :pokemon="item" />
     </div>
 
     <div v-else class="mt-16 flex flex-col items-center justify-center text-center">
       <p class="text-2xl font-semibold">No Pokémon found</p>
 
       <p class="mt-2 text-slate-500">Try searching by another name or Pokédex number.</p>
+    </div>
+
+    <div
+      v-if="visiblePokemon.length < filteredPokemon.length"
+      ref="loadMoreTrigger"
+      class="flex h-20 items-center justify-center"
+    >
+      <div class="text-sm text-slate-500">Loading more Pokémon...</div>
     </div>
   </section>
 </template>
