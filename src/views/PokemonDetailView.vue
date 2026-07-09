@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { mapPokemonDetail } from '@/mapper/pokemon.mapper'
-import { getPokemonDetail, getEvolutionChain } from '@/services/pokemon.service'
+import { getPokemonDetail, getEvolutionChain, getPokemonForms } from '@/services/pokemon.service'
 import type { PokemonDetail } from '@/models/pokemon.model'
 import PokemonHero from '@/components/pokemon/PokemonHero.vue'
 import PokemonStatList from '@/components/pokemon/PokemonStatList.vue'
@@ -12,43 +12,62 @@ import PokemonNavigation from '@/components/pokemon/PokemonNavigation.vue'
 import PokemonEvolution from '@/components/pokemon/PokemonEvolution.vue'
 import type { EvolutionChain } from '@/models/evolution.model'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import PokemonForms from '@/components/pokemon/PokemonForm.vue'
+import type { PokemonForms as PokemonFormsModel } from '@/models/form.model'
 
 const route = useRoute()
 const router = useRouter()
 
 const pokemon = ref<PokemonDetail>()
 const evolution = ref<EvolutionChain>()
+const forms = ref<PokemonFormsModel>()
 
 const loading = ref(true)
 const error = ref('')
 
-async function loadPokemon() {
+async function fetchPokemon(id: string) {
   loading.value = true
   error.value = ''
+  pokemon.value = undefined
   evolution.value = undefined
+  forms.value = undefined
 
   try {
-    const response = await getPokemonDetail(route.params.id as string)
-
+    const response = await getPokemonDetail(id)
     pokemon.value = mapPokemonDetail(response)
 
-    try {
-      evolution.value = await getEvolutionChain(route.params.id as string)
-    } catch (evoError) {
-      console.warn('Evolution chain failed to load:', evoError)
-      evolution.value = undefined
-    }
+    await Promise.allSettled([fetchEvolution(id), fetchForms(id)])
   } catch {
     error.value = 'Failed to load Pokémon.'
   } finally {
     loading.value = false
   }
 }
+async function fetchEvolution(id: string) {
+  try {
+    evolution.value = await getEvolutionChain(id)
+  } catch (error) {
+    console.warn('Evolution chain failed:', error)
+    evolution.value = undefined
+  }
+}
+
+async function fetchForms(id: string) {
+  try {
+    forms.value = await getPokemonForms(id)
+  } catch (error) {
+    console.warn('Forms failed:', error)
+    forms.value = undefined
+  }
+}
 
 watch(
   () => route.params.id,
-  () => {
-    loadPokemon()
+  (newId) => {
+    const targetId = Array.isArray(newId) ? newId[0] : newId
+    if (targetId) {
+      fetchPokemon(targetId)
+    }
   },
   { immediate: true },
 )
@@ -69,15 +88,18 @@ watch(
     <div v-else-if="error" class="text-red-500">
       {{ error }}
     </div>
-    <section v-else-if="pokemon" class="mt-10 grid gap-8">
-      <!-- <div class="grid gap-10 md:grid-cols-2"> -->
-      <PokemonHero :pokemon="pokemon" />
-      <div class="grid gap-10 md:grid-cols-[280px_1fr]">
-        <PokemonAbilityList :abilities="pokemon.abilities" />
-        <PokemonStatList :stats="pokemon.stats" />
-      </div>
-    </section>
-    <PokemonNavigation v-if="pokemon" :current-id="pokemon.id" />
-    <PokemonEvolution v-if="evolution" class="mt-8" :evolution="evolution" />
+    <template v-else-if="pokemon">
+      <section class="mt-10 grid gap-8">
+        <!-- <div class="grid gap-10 md:grid-cols-2"> -->
+        <PokemonHero :pokemon="pokemon" />
+        <div class="grid gap-10 md:grid-cols-[280px_1fr]">
+          <PokemonAbilityList :abilities="pokemon.abilities" />
+          <PokemonStatList :stats="pokemon.stats" />
+        </div>
+      </section>
+      <PokemonNavigation v-if="pokemon" :current-id="pokemon.id" />
+      <PokemonEvolution v-if="evolution" class="mt-8" :evolution="evolution" />
+      <PokemonForms v-if="forms" :forms="forms" />
+    </template>
   </section>
 </template>

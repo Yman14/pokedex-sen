@@ -41,7 +41,7 @@ const accent = computed(() => getTypeColor(props.pokemon.types[0]?.name ?? ''))
         :key="image"
         :src="image"
         :alt="pokemon.name"
-        class="pixelated relative z-10 max-h-90 scale-125 object-contain transition duration-300 hover:-translate-y-1 hover:scale-[1.35]"
+        class="pixelated relative z-10 max-h-90 scale-155 object-contain transition duration-300 hover:-translate-y-1 hover:scale-[1.7]"
         :class="isLoading ? 'opacity-0 scale-0' : 'opacity-100'"
         @error="handleError"
         @load="handleLoad"
