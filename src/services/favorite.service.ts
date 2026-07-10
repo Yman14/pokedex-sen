@@ -1,6 +1,8 @@
+import { ref } from 'vue'
+
 const STORAGE_KEY = 'favorite-pokemon'
 
-export function getFavorites(): number[] {
+function loadFavorites(): number[] {
   const favorites = localStorage.getItem(STORAGE_KEY)
 
   if (!favorites) {
@@ -10,22 +12,26 @@ export function getFavorites(): number[] {
   return JSON.parse(favorites)
 }
 
+const favoriteIds = ref<number[]>(loadFavorites())
+
+function saveFavorites() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(favoriteIds.value))
+}
+
+export function useFavoriteIds() {
+  return favoriteIds
+}
+
 export function isFavorite(id: number): boolean {
-  return getFavorites().includes(id)
+  return favoriteIds.value.includes(id)
 }
 
 export function toggleFavorite(id: number): void {
-  const favorites = getFavorites()
-
-  if (favorites.includes(id)) {
-    const updated = favorites.filter((favoriteId) => favoriteId !== id)
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
-
-    return
+  if (isFavorite(id)) {
+    favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
+  } else {
+    favoriteIds.value.push(id)
   }
 
-  favorites.push(id)
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites))
+  saveFavorites()
 }

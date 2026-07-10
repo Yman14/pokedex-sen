@@ -30,11 +30,14 @@ const accent = computed(() => getTypeColor(props.pokemon.types[0]?.name ?? ''))
   >
     <div class="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
       <div
-        class="absolute left-1/2 top-0 h-40 w-40 -translate-x-1/2 rounded-full bg-white/5 blur-3xl"
+        class="absolute left-1/2 top-0 h-40 w-40 -translate-x-1/2 rounded-full blur-3xl"
+        :style="{
+          backgroundColor: `${accent}30`,
+        }"
       />
     </div>
     <div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/5 to-transparent"></div>
-    <div class="relative flex h-24 w-24 items-center justify-center">
+    <div class="relative flex h-28 w-full items-center justify-center">
       <LoadingSpinner v-if="isLoading" class="absolute" />
       <img
         :key="image"
@@ -52,7 +55,7 @@ const accent = computed(() => getTypeColor(props.pokemon.types[0]?.name ?? ''))
     </p>
 
     <p
-      class="mt-2 text-center text-lg font-bold capitalize transition-colors duration-300 group-hover:text-white"
+      class="mt-2 min-h-[4rem] text-center text-lg font-bold capitalize transition-colors duration-300 group-hover:text-white"
     >
       {{ name }}
     </p>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed } from 'vue'
 
 import { isFavorite, toggleFavorite } from '@/services/favorite.service'
 
@@ -7,28 +7,32 @@ const props = defineProps<{
   pokemonId: number
 }>()
 
-const favorite = ref(false)
-
-watch(
-  () => props.pokemonId,
-  () => {
-    favorite.value = isFavorite(props.pokemonId)
-  },
-  { immediate: true },
-)
+const favorite = computed(() => isFavorite(props.pokemonId))
 
 function handleClick() {
   toggleFavorite(props.pokemonId)
-
-  favorite.value = isFavorite(props.pokemonId)
 }
 </script>
 
 <template>
   <button
-    class="cursor-pointer rounded-full bg-slate-800 p-3 text-2xl transition hover:scale-110"
-    @click="handleClick"
+    class="cursor-pointer rounded-full p-2 text-slate-400 transition-all duration-200 hover:scale-110 hover:text-red-500"
+    @click.stop="handleClick"
   >
-    {{ favorite ? '❤️' : '🤍' }}
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      class="h-6 w-6"
+      :class="favorite ? 'fill-red-500 text-red-500' : 'fill-none'"
+      fill="currentColor"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path
+        d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
+      />
+    </svg>
   </button>
 </template>

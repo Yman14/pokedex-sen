@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import type { PokemonSummary } from '@/models/pokemon-summary.model'
 import { usePokemonImage } from '@/composables/usePokemonImage'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import FavoriteButton from './FavoriteButton.vue'
 
 const props = defineProps<{
   pokemon: PokemonSummary
@@ -31,7 +32,10 @@ function goToPokemonDetail() {
     class="group relative cursor-pointer rounded-2xl border border-slate-800 bg-slate-900 p-6 transition hover:-translate-y-1 hover:border-slate-600"
     @click="goToPokemonDetail"
   >
-    <div v-if="pokemon.favorite" class="absolute right-4 top-4 text-xl">❤️</div>
+    <div class="absolute top-3 right-3 z-20">
+      <FavoriteButton :pokemon-id="pokemon.id" @click.stop />
+    </div>
+
     <div class="flex h-32 w-full items-center justify-center">
       <div v-if="isLoading" class="absolute">
         <LoadingSpinner />

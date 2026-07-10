@@ -8,5 +8,10 @@ defineProps<{
 </script>
 
 <template>
-  <PokemonCollection v-if="evolution.length" title="Evolution Chain" :pokemons="evolution" />
+  <PokemonCollection
+    v-if="evolution.length"
+    title="Evolution Chain"
+    :pokemons="evolution"
+    show-arrows
+  />
 </template>
