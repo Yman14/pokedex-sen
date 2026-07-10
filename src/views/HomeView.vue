@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, computed, watch, onUnmounted } from 'vue'
+import { onMounted, ref, computed, watch, onUnmounted, nextTick } from 'vue'
 import { getPokemonList } from '@/services/pokemon.service'
 import PokemonCard from '@/components/pokemon/PokemonCard.vue'
 import { extractPokemonId } from '@/utils/pokemon'
@@ -40,7 +40,6 @@ const filteredPokemon = computed(() => {
   if (!query) return pokemon.value
 
   return pokemon.value.filter((pokemon) => {
-    // const id = extractPokemonId(pokemon.url)
     return pokemon.name.toLowerCase().includes(query) || pokemon.id.toString() === query
   })
 })
@@ -58,6 +57,14 @@ function loadMore() {
 
 watch(search, () => {
   visibleCount.value = PAGE_SIZE
+  if (observer && loadMoreTrigger.value) {
+    observer.disconnect()
+    nextTick(() => {
+      if (loadMoreTrigger.value) {
+        observer?.observe(loadMoreTrigger.value)
+      }
+    })
+  }
 })
 
 function setupObserver() {
@@ -67,7 +74,7 @@ function setupObserver() {
 
   observer = new IntersectionObserver(
     ([entry]) => {
-      if (entry?.isIntersecting) {
+      if (entry?.isIntersecting && !loading.value) {
         loadMore()
       }
     },
@@ -128,7 +135,7 @@ onUnmounted(() => {
       ref="loadMoreTrigger"
       class="flex h-20 items-center justify-center"
     >
-      <div class="text-sm text-slate-500">Loading more Pokémon...</div>
+      <!-- <div class="text-sm text-slate-500">Loading more Pokémon...</div> -->
     </div>
   </section>
 </template>

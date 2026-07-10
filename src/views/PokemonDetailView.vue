@@ -29,7 +29,7 @@ async function fetchPokemon(id: string) {
   loading.value = true
   error.value = ''
   pokemon.value = undefined
-  // evolution.value = undefined
+  evolution.value = []
   forms.value = undefined
 
   try {
@@ -48,7 +48,7 @@ async function fetchEvolution(id: string) {
     evolution.value = await getEvolutionChain(id)
   } catch (error) {
     console.warn('Evolution chain failed:', error)
-    // evolution.value = undefined
+    evolution.value = []
   }
 }
 

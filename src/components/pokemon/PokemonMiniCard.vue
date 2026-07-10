@@ -59,7 +59,7 @@ const accent = computed(() => getTypeColor(props.pokemon.types[0]?.name ?? ''))
     >
       {{ name }}
     </p>
-    <div class="mt-3 flex flex-wrap justify-center gap-1">
+    <div class="mt-3 flex h-14 flex-wrap content-start justify-center gap-1">
       <PokemonTypeBadge v-for="type in pokemon.types" :key="type.name" :name="type.name" />
     </div>
   </RouterLink>

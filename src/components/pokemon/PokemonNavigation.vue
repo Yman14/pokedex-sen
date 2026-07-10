@@ -1,13 +1,27 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, onMounted, onUnmounted } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 
 const props = defineProps<{
   currentId: number
 }>()
-
+const router = useRouter()
 const previousId = computed(() => Math.max(1, props.currentId - 1))
 const nextId = computed(() => props.currentId + 1)
+
+const handleKeyDown = (event: KeyboardEvent) => {
+  if (event.key === 'ArrowLeft') {
+    router.push(`/pokemon/${previousId.value}`)
+  } else if (event.key === 'ArrowRight') {
+    router.push(`/pokemon/${nextId.value}`)
+  }
+}
+onMounted(() => {
+  window.addEventListener('keydown', handleKeyDown)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeyDown)
+})
 </script>
 
 <template>
