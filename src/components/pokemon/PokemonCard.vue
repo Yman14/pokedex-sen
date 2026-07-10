@@ -2,19 +2,16 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-import type { PokemonListItem } from '@/models/pokemon.model'
-import { extractPokemonId } from '@/utils/pokemon'
-import { isFavorite } from '@/services/favorite.service'
+import type { PokemonSummary } from '@/models/pokemon-summary.model'
 import { usePokemonImage } from '@/composables/usePokemonImage'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 
 const props = defineProps<{
-  pokemon: PokemonListItem
+  pokemon: PokemonSummary
 }>()
 
+const id = computed(() => props.pokemon.id)
 const name = computed(() => props.pokemon.name)
-const id = computed(() => extractPokemonId(props.pokemon.url))
-const favorite = computed(() => isFavorite(id.value))
 
 const { image, isLoading, handleError, handleLoad } = usePokemonImage(name, id)
 
@@ -34,7 +31,7 @@ function goToPokemonDetail() {
     class="group relative cursor-pointer rounded-2xl border border-slate-800 bg-slate-900 p-6 transition hover:-translate-y-1 hover:border-slate-600"
     @click="goToPokemonDetail"
   >
-    <div v-if="favorite" class="absolute right-4 top-4 text-xl">❤️</div>
+    <div v-if="pokemon.favorite" class="absolute right-4 top-4 text-xl">❤️</div>
     <div class="flex h-32 w-full items-center justify-center">
       <div v-if="isLoading" class="absolute">
         <LoadingSpinner />

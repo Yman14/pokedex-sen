@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import PokemonMiniCard from './PokemonMiniCard.vue'
+import type { PokemonSummary } from '@/models/pokemon-summary.model.ts'
 
 defineProps<{
   title: string
-  pokemons: {
-    id: number
-    name: string
-  }[]
+  pokemons: PokemonSummary[]
 }>()
 </script>
 
@@ -18,7 +16,7 @@ defineProps<{
 
     <div class="flex flex-wrap items-center justify-center gap-4">
       <template v-for="(pokemon, index) in pokemons" :key="pokemon.id">
-        <PokemonMiniCard :id="pokemon.id" :name="pokemon.name" />
+        <PokemonMiniCard :pokemon="pokemon" />
         <span v-if="index < pokemons.length - 1" class="text-2xl text-slate-500"> → </span>
       </template>
     </div>

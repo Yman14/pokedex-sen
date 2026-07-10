@@ -4,5 +4,5 @@ export interface EvolutionPokemon {
 }
 
 export interface EvolutionChain {
-  pokemon: EvolutionPokemon[]
+  ids: number[]
 }

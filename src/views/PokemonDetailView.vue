@@ -10,7 +10,7 @@ import PokemonStatList from '@/components/pokemon/PokemonStatList.vue'
 import PokemonAbilityList from '@/components/pokemon/PokemonAbilityList.vue'
 import PokemonNavigation from '@/components/pokemon/PokemonNavigation.vue'
 import PokemonEvolution from '@/components/pokemon/PokemonEvolution.vue'
-import type { EvolutionChain } from '@/models/evolution.model'
+import type { PokemonSummary } from '@/models/pokemon-summary.model'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import PokemonForms from '@/components/pokemon/PokemonForm.vue'
 import type { PokemonForms as PokemonFormsModel } from '@/models/form.model'
@@ -19,7 +19,7 @@ const route = useRoute()
 const router = useRouter()
 
 const pokemon = ref<PokemonDetail>()
-const evolution = ref<EvolutionChain>()
+const evolution = ref<PokemonSummary[]>([])
 const forms = ref<PokemonFormsModel>()
 
 const loading = ref(true)
@@ -29,7 +29,7 @@ async function fetchPokemon(id: string) {
   loading.value = true
   error.value = ''
   pokemon.value = undefined
-  evolution.value = undefined
+  // evolution.value = undefined
   forms.value = undefined
 
   try {
@@ -48,7 +48,7 @@ async function fetchEvolution(id: string) {
     evolution.value = await getEvolutionChain(id)
   } catch (error) {
     console.warn('Evolution chain failed:', error)
-    evolution.value = undefined
+    // evolution.value = undefined
   }
 }
 
@@ -98,7 +98,7 @@ watch(
         </div>
       </section>
       <PokemonNavigation v-if="pokemon" :current-id="pokemon.id" />
-      <PokemonEvolution v-if="evolution" class="mt-8" :evolution="evolution" />
+      <PokemonEvolution v-if="evolution.length" class="mt-8" :evolution="evolution" />
       <PokemonForms v-if="forms" :forms="forms" />
     </template>
   </section>

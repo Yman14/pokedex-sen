@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { EvolutionChain } from '@/models/evolution.model'
+import type { PokemonSummary } from '@/models/pokemon-summary.model'
 import PokemonCollection from '@/components/pokemon/PokemonCollection.vue'
 
 defineProps<{
-  evolution: EvolutionChain
+  evolution: PokemonSummary[]
 }>()
 </script>
 
 <template>
-  <PokemonCollection title="Evolution Chain" :pokemons="evolution.pokemon" />
+  <PokemonCollection v-if="evolution.length" title="Evolution Chain" :pokemons="evolution" />
 </template>

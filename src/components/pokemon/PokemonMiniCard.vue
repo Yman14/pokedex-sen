@@ -4,22 +4,29 @@ import { RouterLink } from 'vue-router'
 
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { usePokemonImage } from '@/composables/usePokemonImage'
+import type { PokemonSummary } from '@/models/pokemon-summary.model'
+import { getTypeColor } from '@/utils/pokemon-theme'
+import PokemonTypeBadge from './PokemonTypeBadge.vue'
 
 const props = defineProps<{
-  id: number
-  name: string
+  pokemon: PokemonSummary
 }>()
 
-const id = computed(() => props.id)
-const name = computed(() => props.name)
+const id = computed(() => props.pokemon.id)
+const name = computed(() => props.pokemon.name)
 
 const { image, isLoading, handleError, handleLoad } = usePokemonImage(name, id)
+const accent = computed(() => getTypeColor(props.pokemon.types[0]?.name ?? ''))
 </script>
 
 <template>
   <RouterLink
     :to="`/pokemon/${id}`"
-    class="group relative flex w-44 min-h-54 flex-col items-center overflow-hidden rounded-2xl border border-slate-700 bg-slate-800/90 p-5 transition-all duration-300 hover:-translate-y-2 hover:border-slate-500"
+    class="group relative flex w-44 min-h-64 flex-col items-center overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-2"
+    :style="{
+      borderColor: `${accent}55`,
+      boxShadow: `0 0 24px ${accent}22`,
+    }"
   >
     <div class="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
       <div
@@ -49,6 +56,9 @@ const { image, isLoading, handleError, handleLoad } = usePokemonImage(name, id)
     >
       {{ name }}
     </p>
+    <div class="mt-3 flex flex-wrap justify-center gap-1">
+      <PokemonTypeBadge v-for="type in pokemon.types" :key="type.name" :name="type.name" />
+    </div>
   </RouterLink>
 </template>
 

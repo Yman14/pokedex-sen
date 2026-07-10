@@ -1,26 +1,19 @@
 import type { EvolutionChainResponse, EvolutionNode } from '@/types/evolution-api'
 
-import type { EvolutionChain } from '@/models/evolution.model'
-
 function extractId(url: string): number {
   return Number(url.split('/').filter(Boolean).pop())
 }
 
-function flatten(node: EvolutionNode, result: EvolutionChain['pokemon']) {
-  result.push({
-    id: extractId(node.species.url),
-    name: node.species.name,
-  })
+function flatten(node: EvolutionNode, result: number[]) {
+  result.push(extractId(node.species.url))
 
   node.evolves_to.forEach((child) => flatten(child, result))
 }
 
-export function mapEvolutionChain(response: EvolutionChainResponse): EvolutionChain {
-  const pokemon: EvolutionChain['pokemon'] = []
+export function mapEvolutionChain(response: EvolutionChainResponse): number[] {
+  const ids: number[] = []
 
-  flatten(response.chain, pokemon)
+  flatten(response.chain, ids)
 
-  return {
-    pokemon,
-  }
+  return ids
 }

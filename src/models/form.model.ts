@@ -1,9 +1,5 @@
-export interface PokemonForm {
-  id: number
-  name: string
-  isDefault: boolean
-}
+import type { PokemonSummary } from './pokemon-summary.model'
 
 export interface PokemonForms {
-  pokemon: PokemonForm[]
+  pokemon: PokemonSummary[]
 }
