@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import CustomCursor from '@/components/common/CustomCursor.vue'
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col bg-slate-950 text-white">
+    <CustomCursor />
     <header class="sticky top-0 z-50 border-b border-slate-800/60 bg-slate-950/80 backdrop-blur-xl">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <RouterLink to="/" class="flex items-center gap-3">
