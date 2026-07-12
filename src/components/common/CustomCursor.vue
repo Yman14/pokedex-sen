@@ -84,7 +84,7 @@ function animate(time: number) {
 
 function spawnTrail(x: number, y: number) {
   const particle = particles[particleIndex]
-
+  if(!particle) return
   particle.x = x
   particle.y = y
   particle.maxLife = 0.3 + Math.random() * 0.2
@@ -105,6 +105,7 @@ function spawnTrail(x: number, y: number) {
 function updateParticles(delta: number) {
   for (let i = 0; i < PARTICLE_COUNT; i++) {
     const particle = particles[i]
+    if(!particle) return
     if (!particle.active) continue
 
     particle.life -= delta
