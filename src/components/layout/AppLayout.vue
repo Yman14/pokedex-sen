@@ -4,12 +4,22 @@ import { RouterLink } from 'vue-router'
 
 <template>
   <div class="min-h-screen flex flex-col bg-slate-950 text-white">
-    <header class="border-b border-slate-800">
+    <header class="sticky top-0 z-50 border-b border-slate-800/60 bg-slate-950/80 backdrop-blur-xl">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <h1 class="text-xl font-bold">Pokédex Sen</h1>
+        <RouterLink to="/" class="flex items-center gap-3">
+          <div
+            class="flex h-9 w-9 items-center justify-center rounded-full border border-red-500/40 bg-slate-900"
+          >
+            🔴
+          </div>
 
-        <nav class="flex gap-6">
-          <RouterLink to="/">Home</RouterLink>
+          <span class="text-xl font-bold tracking-wide">
+            Pokédex Sen
+          </span>
+        </RouterLink>
+
+        <nav class="flex items-center gap-8">
+          <RouterLink to="/" >Home</RouterLink>
           <RouterLink to="/favorites">Favorites</RouterLink>
         </nav>
       </div>
