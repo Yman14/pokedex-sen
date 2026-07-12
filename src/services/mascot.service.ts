@@ -6,3 +6,7 @@ export function getRandomHeroMascot(): Mascot {
 
   return HERO_MASCOTS[index] as Mascot
 }
+
+export function getHeroMascot(index: number): Mascot {
+  return HERO_MASCOTS[index] as Mascot
+}

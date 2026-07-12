@@ -7,6 +7,10 @@ import SearchBar from '@/components/common/SearchBar.vue'
 import { getPokemonSummaries } from '@/services/pokemon-summary.service'
 import type { PokemonSummary } from '@/models/pokemon-summary.model'
 import HeroMascot from '@/components/mascot/HeroMascot.vue'
+import EmptyStateMascot from '@/components/mascot/EmptyStateMascot.vue'
+import { EMPTY_SEARCH_MASCOT } from '@/constants/mascot/empty'
+import ErrorMascot from '@/components/mascot/ErrorMascot.vue'
+import { NETWORK_ERROR_MASCOT } from '@/constants/mascot'
 
 const PAGE_SIZE = 40
 
@@ -115,9 +119,12 @@ onUnmounted(() => {
       <div v-for="i in 8" :key="i" class="h-64 animate-pulse rounded-2xl bg-slate-800" />
     </div>
 
-    <div v-else-if="error" class="mt-8 text-red-500">
-      {{ error }}
-    </div>
+    <ErrorMascot
+      v-else-if="error"
+      class="mt-16"
+      :mascot="NETWORK_ERROR_MASCOT"
+      @retry="loadPokemon"
+    />
 
     <div
       v-else-if="filteredPokemon.length"
@@ -126,11 +133,12 @@ onUnmounted(() => {
       <PokemonCard v-for="item in visiblePokemon" :key="item.name" :pokemon="item" />
     </div>
 
-    <div v-else class="mt-16 flex flex-col items-center justify-center text-center">
-      <p class="text-2xl font-semibold">No Pokémon found</p>
-
-      <p class="mt-2 text-slate-500">Try searching by another name or Pokédex number.</p>
-    </div>
+    <EmptyStateMascot
+      v-else
+      class="mt-16"
+      :mascot="EMPTY_SEARCH_MASCOT"
+      @clear="search = ''"
+    />
 
     <div
       v-if="visiblePokemon.length < filteredPokemon.length"

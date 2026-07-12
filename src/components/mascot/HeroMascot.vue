@@ -1,26 +1,40 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useMascot } from '@/composables/useMascot'
-import { usePokemonImage } from '@/composables/usePokemonImage'
+import { getCachedMascotGif } from '@/utils/mascot'
 import { getMascotTheme } from '@/utils/mascot-theme'
 
-const { mascot } = useMascot()
+const {
+  mascot,
+  currentIndex,
+  heroMascots,
+  selectMascot,
+} = useMascot()
+
 const theme = computed(() => getMascotTheme(mascot.value.name))
 const name = computed(() => mascot.value.name)
 
-/*
-Temporary.
-Later replace this with mascot cache.
-*/
-const id = computed(() => 0)
-const {
-  image,
-  isLoading,
-  handleError,
-  handleLoad,
-} = usePokemonImage(name, id)
+const image = ref('')
+const isLoading = ref(true)
+
+function updateMascot() {
+  isLoading.value = true
+  image.value = getCachedMascotGif(name.value)
+}
+
+function handleLoad() {
+  isLoading.value = false
+}
+
+function handleError() {
+  isLoading.value = false
+}
+
+watch(name, updateMascot, {
+  immediate: true,
+})
 </script>
 
 <template>
@@ -83,6 +97,21 @@ const {
           >
             {{ item }}
           </span>
+
+        </div>
+        <div class="mt-8 flex items-center gap-3">
+
+          <button
+            v-for="(hero, index) in heroMascots"
+            :key="hero.name"
+            class="cursor-pointer h-3 w-3 rounded-full transition-all duration-300"
+            :class="
+              currentIndex === index
+                ? 'scale-125 bg-white'
+                : 'bg-slate-600 hover:bg-slate-400'
+            "
+            @click="selectMascot(index)"
+          />
 
         </div>
 
