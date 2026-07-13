@@ -10,6 +10,7 @@ const STATS = [
   'Mascot System',
   'Hero',
   'Achievement System',
+  'Easter Egg',
 ]
 const TITLE = 'Pokédex 千'
 const SUBTITLE = 'Discover every Pokémon.'
