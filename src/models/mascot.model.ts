@@ -22,3 +22,16 @@ export interface ErrorMascot {
   button: string
   aura: 'dragon' | 'steel' | 'nature'
 }
+
+export interface AssistantMascot {
+  name: string
+  title: string
+  subtitle: string
+  aura: 'dragon' | 'steel' | 'nature'
+  duration?: number
+}
+
+export interface AmbientMascot {
+  name: string
+  type: 'ground' | 'flying'
+}

@@ -14,7 +14,13 @@ import type { PokemonSummary } from '@/models/pokemon-summary.model'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import PokemonForms from '@/components/pokemon/PokemonForm.vue'
 import type { PokemonForms as PokemonFormsModel } from '@/models/form.model'
-
+import { useAssistant } from '@/composables/useAssistant'
+import EmptyMascot from '@/components/mascot/EmptyStateMascot.vue'
+import ErrorMascot from '@/components/mascot/ErrorMascot.vue'
+import { EMPTY_SEARCH_MASCOT } from '@/constants/mascot/empty'
+import { NETWORK_ERROR_MASCOT } from '@/constants/mascot/error'
+import { isApiError } from '@/services/api'
+const { showAssistant } = useAssistant()
 const route = useRoute()
 const router = useRouter()
 
@@ -22,12 +28,12 @@ const pokemon = ref<PokemonDetail>()
 const evolution = ref<PokemonSummary[]>([])
 const forms = ref<PokemonFormsModel>()
 
-const loading = ref(true)
-const error = ref('')
+type ViewState = 'loading' | 'ready' | 'empty' | 'error'
+
+const state = ref<ViewState>('loading')
 
 async function fetchPokemon(id: string) {
-  loading.value = true
-  error.value = ''
+  state.value = 'loading'
   pokemon.value = undefined
   evolution.value = []
   forms.value = undefined
@@ -35,12 +41,40 @@ async function fetchPokemon(id: string) {
   try {
     const response = await getPokemonDetail(id)
     pokemon.value = mapPokemonDetail(response)
+    state.value = 'ready'
+    showAssistant({
+      name: pokemon.value.name,
+      title: 'Dex Entry Loaded',
+      subtitle: `#${pokemon.value.id.toString().padStart(4, '0')} ${pokemon.value.name}`,
+      aura: 'nature',
+      duration: 2500,
+    })
 
     await Promise.allSettled([fetchEvolution(id), fetchForms(id)])
-  } catch {
-    error.value = 'Failed to load Pokémon.'
-  } finally {
-    loading.value = false
+  } catch (err: unknown) {
+    if (isApiError(err) && err.status === 404) {
+      state.value = 'empty'
+
+      showAssistant({
+        name: 'porygon-z',
+        title: 'Pokémon Not Found',
+        subtitle: 'No Pokédex entry exists.',
+        aura: 'steel',
+        duration: 4500,
+      })
+    } else {
+      state.value = 'error'
+
+      showAssistant({
+        name: 'rotom',
+        title: 'Transmission Lost',
+        subtitle: 'Unable to contact Pokédex.',
+        aura: 'steel',
+        duration: 5000,
+      })
+    }
+
+    return
   }
 }
 async function fetchEvolution(id: string) {
@@ -81,13 +115,19 @@ watch(
     >
       ← Back
     </button>
-    <div v-if="loading">
-      <LoadingSpinner />
-    </div>
+    <LoadingSpinner v-if="state === 'loading'" />
 
-    <div v-else-if="error" class="text-red-500">
-      {{ error }}
-    </div>
+    <EmptyMascot
+      v-else-if="state === 'empty'"
+      :mascot="EMPTY_SEARCH_MASCOT"
+      @clear="router.push('/')"
+    />
+
+    <ErrorMascot
+      v-else-if="state === 'error'"
+      :mascot="NETWORK_ERROR_MASCOT"
+      @retry="fetchPokemon(String(route.params.id))"
+    />
     <template v-else-if="pokemon">
       <section class="mt-10 grid gap-8">
         <!-- <div class="grid gap-10 md:grid-cols-2"> -->

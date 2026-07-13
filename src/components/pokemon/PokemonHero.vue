@@ -53,7 +53,7 @@ const accent = computed(() => getTypeColor(props.pokemon.types[0]?.name ?? ''))
       <div class="flex items-start justify-between">
         <p class="text-slate-500">#{{ pokemon.id.toString().padStart(4, '0') }}</p>
 
-        <FavoriteButton :pokemon-id="pokemon.id" />
+        <FavoriteButton :pokemon-id="pokemon.id" :pokemon-name="pokemon.name" />
       </div>
 
       <h1 class="mt-2 text-5xl font-bold capitalize">

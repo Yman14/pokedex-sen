@@ -7,6 +7,8 @@ const STATS = [
   'Alternate Forms',
   'Favorites',
   'Infinite Scroll',
+  'Mascot System',
+  'Hero',
 ]
 const TITLE = 'Pokédex 千'
 const SUBTITLE = 'Discover every Pokémon.'

@@ -2,15 +2,35 @@
 import { computed } from 'vue'
 
 import { isFavorite, toggleFavorite } from '@/services/favorite.service'
+import { useAssistant } from '@/composables/useAssistant'
 
 const props = defineProps<{
   pokemonId: number
+  pokemonName: string
 }>()
+
+const { showAssistant } = useAssistant()
+const pokemon = capitalize(props.pokemonName)
 
 const favorite = computed(() => isFavorite(props.pokemonId))
 
 function handleClick() {
+  const adding = !favorite.value
+
   toggleFavorite(props.pokemonId)
+
+  showAssistant({
+    name: props.pokemonName,
+
+    title: adding ? 'Added to Favorites' : 'Removed from Favorites',
+
+    subtitle: adding ? `${pokemon} has been bookmarked.` : `${pokemon} has been removed.`,
+
+    aura: 'nature',
+  })
+}
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 </script>
 

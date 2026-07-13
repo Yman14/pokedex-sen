@@ -33,7 +33,7 @@ function goToPokemonDetail() {
     @click="goToPokemonDetail"
   >
     <div class="absolute top-3 right-3 z-20">
-      <FavoriteButton :pokemon-id="pokemon.id" @click.stop />
+      <FavoriteButton :pokemon-id="pokemon.id" :pokemon-name="pokemon.name" @click.stop />
     </div>
 
     <div class="flex h-32 w-full items-center justify-center">
@@ -48,6 +48,7 @@ function goToPokemonDetail() {
         :class="isLoading ? 'opacity-0 scale-0' : 'opacity-100 scale-[1.5]'"
         @error="handleError"
         @load="handleLoad"
+        loading="lazy"
       />
     </div>
 

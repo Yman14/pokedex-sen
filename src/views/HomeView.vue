@@ -11,8 +11,13 @@ import EmptyStateMascot from '@/components/mascot/EmptyStateMascot.vue'
 import { EMPTY_SEARCH_MASCOT } from '@/constants/mascot/empty'
 import ErrorMascot from '@/components/mascot/ErrorMascot.vue'
 import { NETWORK_ERROR_MASCOT } from '@/constants/mascot'
+import { useAssistant } from '@/composables/useAssistant'
+import { ASSISTANT_MESSAGES } from '@/constants/mascot/assistant'
 
 const PAGE_SIZE = 40
+
+const { showAssistant } = useAssistant()
+showAssistant(ASSISTANT_MESSAGES.favorite)
 
 // const pokemon = ref<PokemonListItem[]>([])
 const pokemon = ref<PokemonSummary[]>([])
@@ -56,27 +61,37 @@ function loadMore() {
   if (visibleCount.value >= filteredPokemon.value.length) {
     return
   }
-
   visibleCount.value += PAGE_SIZE
 }
 
 watch(search, () => {
   visibleCount.value = PAGE_SIZE
-  if (observer && loadMoreTrigger.value) {
+
+  if (observer) {
     observer.disconnect()
-    nextTick(() => {
-      if (loadMoreTrigger.value) {
-        observer?.observe(loadMoreTrigger.value)
-      }
-    })
+    observer = null
   }
+  nextTick(() => {
+    setupObserver()
+  })
+
+  // if (observer && loadMoreTrigger.value) {
+  //   observer.disconnect()
+  //   nextTick(() => {
+  //     if (loadMoreTrigger.value) {
+  //       observer?.observe(loadMoreTrigger.value)
+  //     }
+  //   })
+  // }
 })
 
 function setupObserver() {
   if (!loadMoreTrigger.value) {
     return
   }
-
+  if (observer) {
+    observer.disconnect()
+  }
   observer = new IntersectionObserver(
     ([entry]) => {
       if (entry?.isIntersecting && !loading.value) {
@@ -98,6 +113,9 @@ onMounted(async () => {
 })
 onUnmounted(() => {
   observer?.disconnect()
+})
+onMounted(() => {
+  showAssistant(ASSISTANT_MESSAGES.loading)
 })
 </script>
 
@@ -133,12 +151,7 @@ onUnmounted(() => {
       <PokemonCard v-for="item in visiblePokemon" :key="item.name" :pokemon="item" />
     </div>
 
-    <EmptyStateMascot
-      v-else
-      class="mt-16"
-      :mascot="EMPTY_SEARCH_MASCOT"
-      @clear="search = ''"
-    />
+    <EmptyStateMascot v-else class="mt-16" :mascot="EMPTY_SEARCH_MASCOT" @clear="search = ''" />
 
     <div
       v-if="visiblePokemon.length < filteredPokemon.length"

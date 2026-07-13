@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import CustomCursor from '@/components/common/CustomCursor.vue'
+// import CustomCursor from '@/components/common/CustomCursor.vue'
+import AssistantMascot from '@/components//mascot/AssistantMacot.vue'
+import AmbientMascot from '../mascot/AmbientMascot.vue'
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col bg-slate-950 text-white">
-    <CustomCursor />
+    <!-- <CustomCursor /> -->
+    <AssistantMascot />
+    <AmbientMascot />
     <header class="sticky top-0 z-50 border-b border-slate-800/60 bg-slate-950/80 backdrop-blur-xl">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <RouterLink to="/" class="flex items-center gap-3">
@@ -15,13 +19,11 @@ import CustomCursor from '@/components/common/CustomCursor.vue'
             🔴
           </div>
 
-          <span class="text-xl font-bold tracking-wide">
-            Pokédex Sen
-          </span>
+          <span class="text-xl font-bold tracking-wide"> Pokédex Sen </span>
         </RouterLink>
 
         <nav class="flex items-center gap-8">
-          <RouterLink to="/" >Home</RouterLink>
+          <RouterLink to="/">Home</RouterLink>
           <RouterLink to="/favorites">Favorites</RouterLink>
         </nav>
       </div>
