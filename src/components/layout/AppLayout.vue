@@ -8,14 +8,15 @@ import { useProtocol } from '@/composables/useProtocol'
 
 const { protocol } = useProtocol()
 </script>
-
 <template>
   <div class="min-h-screen flex flex-col bg-slate-950 text-white">
     <CustomCursor v-if="settings.customCursorEnabled" />
     <AssistantMascot />
     <AmbientMascot />
     <header class="sticky top-0 z-50 border-b border-slate-800/60 bg-slate-950/80 backdrop-blur-xl">
-      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+      <div
+        class="mx-auto flex flex-col sm:flex-row min-h-16 gap-4 sm:gap-0 max-w-7xl items-center justify-between p-4 sm:px-6"
+      >
         <RouterLink to="/" class="flex items-center gap-3">
           <div
             class="flex h-9 w-9 items-center justify-center rounded-full border border-red-500/40 bg-slate-900"
@@ -27,7 +28,7 @@ const { protocol } = useProtocol()
           <span class="text-xl font-bold tracking-wide"> Pokédex Sen </span>
         </RouterLink>
 
-        <nav class="flex items-center gap-8">
+        <nav class="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm sm:text-base">
           <RouterLink to="/" class="transition hover:text-cyan-300" active-class="text-cyan-400">
             Home
           </RouterLink>
