@@ -20,6 +20,8 @@ import ErrorMascot from '@/components/mascot/ErrorMascot.vue'
 import { EMPTY_SEARCH_MASCOT } from '@/constants/mascot/empty'
 import { NETWORK_ERROR_MASCOT } from '@/constants/mascot/error'
 import { isApiError } from '@/services/api'
+import { recordViewedPokemon, recordDiscovery } from '@/services/achievement.service'
+
 const { showAssistant } = useAssistant()
 const route = useRoute()
 const router = useRouter()
@@ -41,13 +43,16 @@ async function fetchPokemon(id: string) {
   try {
     const response = await getPokemonDetail(id)
     pokemon.value = mapPokemonDetail(response)
+    recordViewedPokemon(pokemon.value.id)
+    recordDiscovery(pokemon.value.name)
+
     state.value = 'ready'
     showAssistant({
       name: pokemon.value.name,
       title: 'Dex Entry Loaded',
       subtitle: `#${pokemon.value.id.toString().padStart(4, '0')} ${pokemon.value.name}`,
       aura: 'nature',
-      duration: 2500,
+      duration: 1000,
     })
 
     await Promise.allSettled([fetchEvolution(id), fetchForms(id)])
@@ -60,7 +65,7 @@ async function fetchPokemon(id: string) {
         title: 'Pokémon Not Found',
         subtitle: 'No Pokédex entry exists.',
         aura: 'steel',
-        duration: 4500,
+        duration: 1000,
       })
     } else {
       state.value = 'error'
@@ -70,7 +75,7 @@ async function fetchPokemon(id: string) {
         title: 'Transmission Lost',
         subtitle: 'Unable to contact Pokédex.',
         aura: 'steel',
-        duration: 5000,
+        duration: 1000,
       })
     }
 

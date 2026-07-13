@@ -26,7 +26,7 @@ let lastTime = performance.now()
 
 function createParticlePool() {
   const fragment = document.createDocumentFragment()
-  
+
   for (let i = 0; i < PARTICLE_COUNT; i++) {
     const el = document.createElement('div')
     el.className = 'cursor-trail'
@@ -77,14 +77,14 @@ function animate(time: number) {
   if (Math.abs(mouseX - cursorX) > 0.5 || Math.abs(mouseY - cursorY) > 0.5) {
     spawnTrail(cursorX, cursorY)
   }
-  
+
   updateParticles(delta)
   animationId = requestAnimationFrame(animate)
 }
 
 function spawnTrail(x: number, y: number) {
   const particle = particles[particleIndex]
-  if(!particle) return
+  if (!particle) return
   particle.x = x
   particle.y = y
   particle.maxLife = 0.3 + Math.random() * 0.2
@@ -105,7 +105,7 @@ function spawnTrail(x: number, y: number) {
 function updateParticles(delta: number) {
   for (let i = 0; i < PARTICLE_COUNT; i++) {
     const particle = particles[i]
-    if(!particle) return
+    if (!particle) return
     if (!particle.active) continue
 
     particle.life -= delta
@@ -118,7 +118,7 @@ function updateParticles(delta: number) {
 
     const progress = particle.life / particle.maxLife
     const s = particle.el.style
-    
+
     s.opacity = (progress * 0.7).toFixed(2)
     s.transform = `translate3d(${particle.x}px, ${particle.y}px, 0) translate(-50%, -50%) scale(${progress.toFixed(2)})`
   }
@@ -142,7 +142,30 @@ onUnmounted(() => {
   particles.length = 0
 })
 </script>
+<template>
+  <div ref="cursor" class="custom-cursor-dot" />
+</template>
 <style>
+/* .custom-cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 215, 0, 0.95) 45%,
+    rgba(255, 215, 0, 0.2)
+  );
+  box-shadow:
+    0 0 10px rgba(255, 215, 0, 0.8),
+    0 0 30px rgba(255, 215, 0, 0.35);
+} */
 .cursor-trail {
   position: fixed;
   left: 0;

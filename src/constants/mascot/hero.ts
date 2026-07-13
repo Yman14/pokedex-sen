@@ -9,6 +9,7 @@ const STATS = [
   'Infinite Scroll',
   'Mascot System',
   'Hero',
+  'Achievement System',
 ]
 const TITLE = 'Pokédex 千'
 const SUBTITLE = 'Discover every Pokémon.'

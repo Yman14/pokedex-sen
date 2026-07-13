@@ -13,11 +13,11 @@ import ErrorMascot from '@/components/mascot/ErrorMascot.vue'
 import { NETWORK_ERROR_MASCOT } from '@/constants/mascot'
 import { useAssistant } from '@/composables/useAssistant'
 import { ASSISTANT_MESSAGES } from '@/constants/mascot/assistant'
+import { recordSearch } from '@/services/achievement.service'
 
 const PAGE_SIZE = 40
 
 const { showAssistant } = useAssistant()
-showAssistant(ASSISTANT_MESSAGES.favorite)
 
 // const pokemon = ref<PokemonListItem[]>([])
 const pokemon = ref<PokemonSummary[]>([])
@@ -64,8 +64,16 @@ function loadMore() {
   visibleCount.value += PAGE_SIZE
 }
 
+let searchTimeout: number
 watch(search, () => {
   visibleCount.value = PAGE_SIZE
+  clearTimeout(searchTimeout)
+
+  searchTimeout = window.setTimeout(() => {
+    if (search.value.trim()) {
+      recordSearch()
+    }
+  }, 500)
 
   if (observer) {
     observer.disconnect()

@@ -20,6 +20,11 @@ const router = createRouter({
       component: () => import('@/views/FavoritesView.vue'),
     },
     {
+      path: '/achievements',
+      name: 'achievements',
+      component: () => import('@/views/AchievementView.vue'),
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),

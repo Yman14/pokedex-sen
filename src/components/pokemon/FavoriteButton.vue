@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import { isFavorite, toggleFavorite } from '@/services/favorite.service'
 import { useAssistant } from '@/composables/useAssistant'
+import { recordFavorite } from '@/services/achievement.service'
 
 const props = defineProps<{
   pokemonId: number
@@ -19,13 +20,14 @@ function handleClick() {
 
   toggleFavorite(props.pokemonId)
 
+  if (adding) {
+    recordFavorite()
+  }
+
   showAssistant({
     name: props.pokemonName,
-
     title: adding ? 'Added to Favorites' : 'Removed from Favorites',
-
     subtitle: adding ? `${pokemon} has been bookmarked.` : `${pokemon} has been removed.`,
-
     aura: 'nature',
   })
 }
